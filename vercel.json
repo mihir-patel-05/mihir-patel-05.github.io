@@ -1,5 +1,0 @@
-{
-  "buildCommand": "cd website-update && npm ci && npm run build",
-  "outputDirectory": "website-update/dist",
-  "framework": "vite"
-}

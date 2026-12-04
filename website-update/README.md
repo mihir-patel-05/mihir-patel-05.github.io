@@ -1,6 +1,6 @@
 # Mihir Patel — personal site
 
-One page, built with Vite and React, deployed from this folder by Vercel (`vercel.json` at the repository root builds `website-update/` and publishes `dist/`).
+One page, built with Vite and React, hosted on Cloudflare Workers as static assets. `wrangler.jsonc` in this folder tells Cloudflare to serve the built `dist/` folder.
 
 ## Run locally
 
@@ -17,7 +17,36 @@ npm run lint
 npm run build
 ```
 
-`dist/` holds `index.html`, `404.html`, the stylesheet and one small script.
+`dist/` holds `index.html`, `404.html`, the stylesheet, one small script and `_headers`.
+
+## Deploy on Cloudflare
+
+### First-time setup (Cloudflare dashboard, Git integration)
+
+1. In the Cloudflare dashboard go to **Workers & Pages → Create → Import a repository** and pick this GitHub repository.
+2. Set these build settings:
+   - **Production branch:** the branch that holds this setup
+   - **Root directory (path):** `website-update`
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+3. Save and deploy. The site comes up at `mihir-patel-site.<your-subdomain>.workers.dev`, and every later push to the production branch redeploys it. Pushes to other branches get preview URLs.
+4. Custom domain: in the Worker's **Settings → Domains & Routes**, add your domain (it must be on Cloudflare DNS).
+5. Optional analytics: turn on **Web Analytics** for the Worker or domain in the dashboard; no code change is needed.
+
+### Deploy from your own machine instead
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+`npm run preview:cf` builds and serves the site locally in Cloudflare's runtime at http://localhost:8787.
+
+### What the config does
+
+- `wrangler.jsonc` serves `dist/` with no Worker script; unknown paths get `404.html` with a 404 status.
+- `public/_headers` adds security headers to every response and long-lived caching to the fingerprinted files in `/assets/`.
+- `.node-version` pins Node 22 for Cloudflare's build.
 
 ## Where things live
 
